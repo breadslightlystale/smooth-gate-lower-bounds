@@ -1,0 +1,236 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=25mm,top=24mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr,microtype}
+\definecolor{ink}{HTML}{152F41}
+\definecolor{accent}{HTML}{006F71}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent]{hyperref}
+\hypersetup{pdfauthor={Independent AI research experiment},pdfsubject={CC0 1.0 Universal},pdftitle={A lower bound for elementary symmetric polynomials with arbitrary smooth gates}}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\textsf{\small\color{accent} SMOOTH CIRCUIT LOWER BOUNDS}}
+\rhead{\textsf{\small\color{ink}v0.1 \quad 13 December 2026}}
+\lfoot{\textsf{\footnotesize\color{ink}AI-generated draft \quad / \quad Specialist review requested}}
+\rfoot{\textsf{\small\thepage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 1pt minus 1pt}
+\def\heading#1{\par{\LARGE\bfseries\color{ink}#1\par}\vspace{3pt}}
+\def\sub#1{\par\vspace{4pt}{\large\bfseries\color{accent}#1\par}}
+\newcommand{\K}{\mathbb K}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\barl}{\log_2\log_2 n}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\logscale}{\frac{n\log_2 n}{\barl}}
+\newcommand{\logbench}{B_n}
+\newcommand{\md}{\mathcal H}
+\newcommand{\msc}{\mathcal M}
+\newcommand{\Pp}{P_\pi}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\hlabel}[1]{\textbf{\color{ink}#1.}}
+\newcommand{\finish}{\hfill\(\square\)}
+\begin{document}
+\raggedbottom
+\heading{A lower bound for elementary symmetric\\[2pt] polynomials with arbitrary smooth gates}
+\textsf{\color{accent}A reduction from a single scalar output to programmable permutations}
+
+Write \(e_d(z_1,\ldots,z_N)=\sum_{|S|=d}\prod_{j\in S}z_j\). We study a fixed acyclic circuit with free affine maps of any dimensions, free copying and unrestricted reuse. Each paid gate takes \(k_i\ge1\) scalars and returns one scalar. The fan-in of this gate is \(k_i\). The function at each gate can be different and its description length is unrestricted.
+
+\sub{Main theorem}
+Let \(n\ge2\), \(x,y\) have \(n\) coordinates each and \(f(x,y)=e_{n+1}(x,y)\). Suppose a circuit computes \(f\) in either of the following models.
+\begin{itemize}
+\item \textbf{Real functions.} Equality is required on any nonempty open set. Each gate is locally \(C^{1,\alpha}\) for some \(\alpha>1/3\), meaning its first derivative is locally H\"older continuous of exponent \(\alpha\), with \(\alpha\le1\). This includes every twice continuously differentiable gate. Countable choices between such functions are allowed as specified in Section 5.
+\item \textbf{Formal rational functions over any field.} Each gate is an arbitrary rational function of its inputs, of unrestricted degree. Denominators must be nonzero as rational functions after substitution. Equality is formal, including in positive characteristic.
+\end{itemize}
+Put \(t=\lceil\log_2 n\rceil\) and \(D=\sum_i k_i(k_i+3)/2\). Then
+\[
+       \boxed{\quad n!\le (2t+1)^D .\quad}
+\]
+In particular, if every paid gate has fan-in at most two and \(m\) counts paid gates, not wires, then
+\[
+        m\ge\frac{\log_2(n!)}{5\log_2(2\lceil\log_2 n\rceil+1)}
+          =\left(\frac15-o(1)\right)\frac{n\log_2 n}{\log_2\log_2 n}.
+\]
+Setting two inputs of \(e_N\) on \(2N\) variables to zero and taking \(n=N-1\) gives the same asymptotic statement for the middle elementary symmetric polynomial.
+
+\sub{What changes relative to ordinary arithmetic}
+Baur and Strassen proved stronger bounds in the usual multiplication and division model. Here a single gate can compute any bivariate polynomial, or even a smooth nonalgebraic function over the reals. Degree growth per gate is unbounded. For instance a sum of \(N\) arbitrary powers takes \(N\) unary gates and a free sum. The proof instead studies the different mixed Hessians of a single function and counts how many permutations their minors can distinguish.
+
+At nonlinear depth \(O(\log n)\) the lower bound strengthens to \(\Omega(n\log n)\) and is sharp over the reals. Section 3 gives the new argument below the first draft's regularity threshold of \(1/2\). These extensions await independent review. No claim of priority is made.
+
+\newpage
+\heading{1. How minors detect permutations}
+For any \(n\times n\) matrix \(A\) denote by \(M_t(A)\) the vector of all products of \(t\) square minors, counting the empty minor as 1. The number of coordinates is finite. Adopt \((P_\pi x)_i=x_{\pi(i)}\).
+
+\hlabel{Lemma 1} When \(t=\lceil\log_2 n\rceil\), the vectors \(M_t(P_\pi)\) are linearly independent over every field.
+
+\textit{Proof.} Give the row indices distinct \(t\)-bit labels. Write \(S_j\) for those with bit \(j\) set. For each \(\pi\) use the coordinate
+\[
+                   \prod_{j=1}^t \det A_{S_j,\pi(S_j)} .
+\]
+On \(P_\rho\) this is nonzero exactly when \(\rho(S_j)=\pi(S_j)\) for all \(j\). Distinct labels force \(\rho=\pi\). The resulting evaluation matrix is diagonal with diagonal entries \(1\) or \(-1\). \finish
+
+\hlabel{Lemma 2} Consider any fixed acyclic linear network with free fixed linear operations and scalar multiplications by \(D\) variable coefficients, each used at most twice. If \(A\) is its transfer matrix, all \(M_t(A)\) lie in a common linear space of dimension at most \((2t+1)^D\).
+
+\textit{Proof.} Treat all uses as separate variables for the moment. Let \(Z\) be their diagonal matrix, \(v\) the vector of results and \(u\) the input. Write \(v=Z(Uu+Bv)\), with \(B\) strictly lower triangular. The readout is \(Cu+Vv\). Each minor on row and column lists \(I,J\) is
+\[
+   \det\begin{pmatrix} I_{\rm aux}-ZB & -ZU_{:,J}\\ V_{I,:} & C_{I,J}\end{pmatrix},
+\]
+by taking the Schur complement of the upper left block, which has determinant one. Each variable occurs in just one row. Identifying paired uses now gives degree at most two in each coefficient for every minor. The vector polynomial \(M_t(A)\) is a linear combination of at most \((2t+1)^D\) fixed coefficient vectors. \finish
+
+\sub{A mixed Hessian containing all the required matrices}
+Let \(H(x,y)=(\partial_{x_i}\partial_{y_j}f)_{ij}\). Define \(U(x)_{ia}=e_a(x_{\widehat i})\) for \(0\le a<n\), omitting \(x_i\). Use \(e_0=1\). With \(J\) the reversing matrix,
+\[
+ H(x,y)_{ij}=e_{n-1}(x_{\widehat i},y_{\widehat j}),
+ \qquad H(x,y)=U(x)J U(y)^\top .
+\]
+If the \(x_i\) are distinct, the rows of \(U(x)\) are independent. They are the coefficient vectors in descending order of \(\prod_{j\ne i}(T+x_j)\). Evaluation at \(-x_i\) isolates row \(i\). Choose lists \(a,b\) each with distinct entries. In the formal case we can always work over an infinite extension. This both supplies enough distinct nodes in small fields and lets us use polynomial identities on nonempty Zariski open sets. Then \(H_0=H(a,b)\) is invertible and
+\[
+                          H(P_\pi a,b)H_0^{-1}=P_\pi .
+\]
+We need only prove that \(M_t(H(x,y)H_0^{-1})\) lies in one space as in Lemma 2. Right multiplication by the fixed matrix \(H_0^{-1}\) is a free input transformation.
+
+
+\newpage
+\heading{2. A fixed linear circuit for the Hessian}
+Let \(z=(x,y)\) be an evaluation point. Gate \(i\) applies \(g_i\) to a vector \(v_i\) of fixed affine combinations of inputs and earlier results. Denote by \(L_i\) the \(k_i\times 2n\) derivative matrix of \(v_i\), and by \(d_i=Dg_i(v_i)\) its row of first partial derivatives at this point. In the formal case evaluate the circuit and its derivatives only away from all poles. Finitely many nonzero denominators exclude a proper algebraic set. The permutation points themselves may be poles, as explained below.
+
+\hlabel{Lemma 3 (Hessian representation)} On a nonempty open subregion of the computation domain, the full Hessian of the target has the form
+\[
+                   D^2 f(z)=\sum_i L_i^\top Q_i L_i,\tag{1}
+\]
+where each \(Q_i\) is symmetric of size \(k_i\). The \(Q_i\) need not be computed by the circuit.
+
+For \(C^2\) or rational gates, the chain rule gives a new term \(L_i^\top D^2g_i(v_i)L_i\) at each gate, plus the earlier Hessians combined with first derivatives. Propagate these linear combinations to the scalar readout. If \(b_i\) is the coefficient transporting a perturbation of gate \(i\)'s result to the output in the linearized circuit, take \(Q_i=b_iD^2g_i(v_i)\). The formal argument uses the product and chain rules and never divides by two. Section 3 proves (1) on an open patch for the rougher real gates.
+
+\sub{Counting uses of the same variable}
+\hlabel{Lemma 4 (coefficient reuse)} Whenever (1) holds, the Hessian has one linear network using at most \(D\) variable coefficients, each at most twice, with wiring independent of the point.
+
+\textit{Proof.} On a direction \(u\), the linearized circuit computes all vectors \(L_i u\) by using the entries of \(d_i\) once each. In fact, form each input variation by the given fixed linear combinations and each gate variation by applying the row \(d_i\). Let \(L\) be the vertical stack of the \(L_i\).
+
+The transpose network for \(L^\top\) uses those same entries once again. To see this directly, inject a covector at every recorded gate input and sum contributions where a signal was copied. Traverse operations in reverse, applying transposes of fixed maps and the column \(d_i^\top\) at each gate. The inner product pairing between variations and covectors is preserved across each reversed operation. The final covector on the original inputs is \(L^\top\) applied to the injected list.
+
+Between these two passes, multiply each recorded vector by \(Q_i\). Each diagonal entry is used once and each independent off-diagonal entry twice. Thus the full Hessian has a fixed linear network with
+\[
+                \sum_i\left(k_i+\frac{k_i(k_i+1)}2\right)=D
+\]
+variable coefficients, each used at most twice. Restricting the input directions to \(y\), retaining the \(x\) coordinates of the result and including \(H_0^{-1}\) on the input gives the desired transfer. Both the routing and the count are independent of \(z\). \finish
+
+\sub{Why information on an open set is enough}
+By Lemma 2 all vectors \(M_t(H(z)H_0^{-1})\) on the computation region lie in a fixed space of dimension at most \((2t+1)^D\). Each linear functional annihilating that space gives a polynomial in \(z\), because the target itself is polynomial. It vanishes identically by equality on a real open set or on a nonempty Zariski open set over an infinite extension. Thus the space contains these vectors at all points, even those outside the region of the original computation. Lemma 1 at the permutation points proves the theorem given (1).
+
+
+
+\newpage
+\heading{3. A cancellation for rough first derivatives}
+We prove Lemma 3 on a nonempty real open patch. The argument works for any \(C^2\) scalar target computed by the chosen gates. Write \(N\) for the input dimension and \(p\in\R^N\) for a point. Let \(a(p)\) be the vector of all first derivative coefficients \(d_{ij}(p)=\partial_j g_i(v_i(p))\). This vector is locally H\"older of exponent \(\alpha>1/3\), taking a common exponent over the finite circuit. All \(v_i\) are \(C^1\) and locally Lipschitz.
+
+The linearization gives polynomial functions \(G(a),L_i(a),b_i(a)\) for the column gradient of the output, the matrices \(Dv_i\), and the downstream sensitivities. Perturbing one slot in the linearization gives the polynomial identity
+\[
+            \partial_{a_{ij}}G(a)=b_i(a)L_i(a)^\top e_j.
+\]
+Here the input of gate \(i\) does not depend on its own slots. We use \(L_i(p)\) and \(G(p)\) as shorthand for evaluation at \(a(p)\). In particular \(G(p)=\nabla f(p)\).
+
+\sub{Choosing annihilators}
+Let \(\mathcal S(p)=\sum_i L_i(p)^\top\operatorname{Sym}_{k_i}L_i(p)\), a space of symmetric matrices. Shrink to a nonempty open ball where all ranks of \(L_i(p)\) and the dimension of \(\mathcal S(p)\) are constant. This is possible successively by taking a point of maximal rank on the current open set and keeping a witnessing minor nonzero. Shrink again if necessary to keep fixed bases. The orthogonal projection onto \(\mathcal S(p)^\perp\) within symmetric matrices is a smooth function of \(a(p)\) on the patch. Indeed use a fixed independent list of generators and invert its Gram matrix.
+
+Take \(M(p)\) to be the projection of a fixed symmetric \(M_0\). Then \(L_i(p)M(p)L_i(p)^\top=0\). In particular
+\[
+        M(p)\partial_{a_{ij}}G(a(p))\in\ker L_i(p).
+\]
+
+\sub{Divergence-free fields along the gate inputs}
+For each \(i\) choose a frame \(B_i(p)\) whose columns span \(\ker L_i(p)\), depend polynomially on \(a(p)\), and have distributional divergence zero. To construct it, take \(k=\rk L_i\) independent rows of \(Dv_i\) and \(k\) pivot columns with nonzero minor. For each remaining column append it to the pivots and form the signed cofactors of the resulting \(k\)-by-\((k+1)\) array, extended by zero in the other positions. These vectors are null by expansion along a repeated row. The pivot determinant in each free position gives independence. For \(k=0\) use the coordinate vectors. For \(k=N\) the frame is empty.
+
+Each cofactor vector has zero divergence. For smooth \(v_i\), differentiating the determinant expansion gives pairwise cancellation by equality of mixed partials and opposite signs. For \(C^1\) functions smooth locally by convolution and pass to the locally uniform limit of the cofactors in the distributional identity.
+
+\newpage
+\heading{3.1. Removing the quadratic error}
+Each column \(B\) of \(B_i\) also satisfies \(\operatorname{div}(a_{ij}B)=0\). For a smooth weight \(w(v_i)\), the product rule holds weakly and the additional term vanishes since \(Dv_i B=0\). Approximate the continuous weight \(\partial_jg_i\) locally uniformly by smooth functions in the gate input space to conclude. This step is where the dependence on the actual input of a gate is used.
+
+Write \(u=(i,j)\), \(B_u=B_i\), and choose coefficients \(c_u(p)\) with
+\[
+                M(p)\partial_{a_u}G(a(p))=B_u(p)c_u(p).
+\]
+The frame left inverse from its Gram matrix gives a smooth formula in \(a\) near the attained values. It suffices for the displayed equality to hold at attained values. All estimates below are local on compact subpatches.
+
+For \(p,q\) in the patch write \(\Delta=a(q)-a(p)\) and define a vector
+\[
+ R(p,q)=M(p)(G(q)-G(p))-\sum_u B_u(q)c_u(p)\Delta_u .
+\]
+The terms linear in \(\Delta\) cancel. Taylor expansion in the \emph{coefficient variables} of the polynomial maps \(G,B_u\) gives
+\[
+ R(p,q)=\tfrac12 M(p)D_a^2G(a(p))[\Delta,\Delta]
+       -\sum_u \big(D_a B_u(a(p))[\Delta]\big)c_u(p)\Delta_u
+       + O(|\Delta|^3).
+\]
+Consequently \(R(p,q)=O(|\Delta|^2)\) and \(R(p,q)-R(q,p)=O(|\Delta|^3)\). Indeed the quadratic terms are even in \(\Delta\), with coefficients changing by \(O(|\Delta|)\).
+
+Take an even smooth mollifier \(\rho_\eta\) of mass one supported on the radius-\(\eta\) ball. Let \(\chi\) be a smooth compactly supported test function inside the patch. Using \(G=\nabla f\), the integral of \(\chi M:D^2(f*\rho_\eta)\) equals
+\[
+ \iint \nabla\rho_\eta(p-q)\cdot \chi(p) R(p,q)\,dq\,dp .
+\]
+In fact the subtracted constant \(G(p)\) integrates to zero, and each term \(B_u(q)\Delta_u\) has zero divergence in \(q\) by the two frame identities. Everything multiplying that term depends only on \(p\).
+
+By oddness of the gradient, replace \(\chi(p)R(p,q)\) by half the difference with \(\chi(q)R(q,p)\). On the kernel support this is \(O(\eta^{3\alpha}+\eta^{1+2\alpha})\). The gradient has \(L^1\)-norm \(O(\eta^{-1})\), so the integral tends to zero. Thus \(\int\chi M:D^2f=0\). The integrand apart from \(\chi\) is continuous. Varying \(\chi\) and taking \(M_0\) from a basis gives \(D^2f(p)\in\mathcal S(p)\) throughout the patch. This proves Lemma 3. \finish
+
+The same reasoning works when \(a\) has local modulus \(o(t^{1/3})\). It does not establish the unrestricted \(1/3\)-H\"older endpoint.
+
+\newpage
+\heading{4. What depth buys}
+Define nonlinear depth \(d\) as the largest number of paid gates on an input-to-output path, after removing unused gates and treating constant-only computations as free. Free affine operations do not contribute. Let \(D=\sum_i k_i(k_i+3)/2\) as before.
+
+\hlabel{Theorem 5} In either gate model,
+\[
+                     n!\le {D+n(2d-1)\choose D}.
+\]
+For bounded fan-in this gives an order \(n\log n\) lower bound when \(d=O(\log n)\). For any fixed \(d\ge1\) it gives \(\Omega_d(n^{1+1/(2d-1)})\) paid gates for fan-in at most two.
+
+\textit{Proof.} Each entry of \(L_i\) is a polynomial of total degree at most \(d-1\) in the first derivative slots. Each path to a gate input uses at most \(d-1\) preceding gates. In (1) the \(Q_i\) entries are independent parameters of degree one, even when they contain downstream factors. Thus each entry of \(H H_0^{-1}\) has degree at most \(2d-1\) in all \(D\) parameters.
+
+Use the coordinate polynomials \(A\mapsto\prod_{i=1}^n A_{i,\pi(i)}\), one per permutation. On permutation matrices their evaluations form the identity matrix. On the auxiliary family they have total degree at most \(L=n(2d-1)\), so the evaluation vectors lie in a common space of dimension at most \(\binom{D+L}{D}\). The open-set identity argument of Section 2 carries that space to all permutation points. This proves the finite inequality.
+
+If \(L=O(n\log n)\) and \(D=o(n\log n)\) even along a subsequence, then \(D\log(e(1+L/D))=o(n\log n)\), contradicting Stirling via the standard binomial estimate. For fixed depth use the other estimate \(\binom{D+L}{L}\le(e(1+D/L))^L\), giving \(D\ge L((n!)^{1/L}/e-1)\). \finish
+
+\sub{A matching upper bound at logarithmic depth}
+Over the reals or any infinite field, multiply the \(2n\) linear polynomials \(1+z_i T\) in a balanced binary tree. At a node of output degree \(m\), evaluate its two child polynomials at \(m+1\) distinct fixed field elements. These are linear maps of the coefficient vectors. Use \(m+1\) parallel scalar multiplications, then interpolate by a fixed linear map. The sum of output degrees at one level is at most \(2n\), and there are \(O(\log n)\) levels. Taking the coefficient of \(T^{n+1}\) gives the target. The depth is \(O(\log n)\) and the number of paid gates is \(O(n\log n)\).
+
+\sub{Remaining gap}
+The unrestricted-depth lower bound loses a factor of order \(\log\log n\). A hypothetical \(o(n\log n)\) circuit of bounded fan-in would have to use superlogarithmic nonlinear depth. The total-degree estimate alone becomes too weak once \(d/\log n\) grows without bound. The individual-degree estimate of Lemma 2 remains valid at any depth.
+
+\newpage
+\heading{5. Scope and tests for the argument}
+\sub{Countably many possible smooth branches}
+Allow a real gate to return, at any point, the value of any member of a countable list of locally \(C^{1,\alpha}\) functions defined on open domains, with \(\alpha>1/3\). The selection rule need have no regularity. The theorem still holds. Freeze one branch at each gate. There are countably many frozen circuits, each continuous on an open domain where the selected operations are defined. Their equality sets with the target are relatively closed in those domains. If each equality set had empty interior, each would be nowhere dense in the original computation region, since the boundary of an open domain is nowhere dense. This would contradict the Baire category theorem. Some frozen circuit therefore computes the target on a nonempty open subset.
+
+This includes finite piecewise-polynomial gates. Arbitrary Lipschitz gates remain open here.
+
+\sub{Limits and approximate algebraic computation}
+For a polynomial output \(p\) produced under the theorem's hypotheses, use its mixed Hessian \(H_p\) and keep the same fixed \(a,b,H_0\) from the target. The matrix with columns
+\[
+                 M_t(H_p(P_\pi a,b)H_0^{-1}),\qquad \pi\in S_n,
+\]
+has rank at most \((2t+1)^D\). The open-set argument applies to \(p\) itself. Thus the lower bound persists if the target is a limit of such outputs with a common cost bound and convergence of these finitely many Hessian values. The fixed affine wiring may vary with the approximant. All larger minors vanish before the limit and still vanish afterwards.
+
+In particular this covers coefficient limits at bounded degree over \(\R\) or \(\mathbb C\) in the polynomial model. The formal version also covers polynomial outputs over a Laurent series field specializing coefficientwise without poles to the target. Extend constants to include the chosen distinct nodes, apply the rank bound over the series field, and specialize the vanishing minors. Uniform approximation of values alone would not justify convergence of second derivatives.
+
+\sub{Relation to earlier work}
+W. Baur and V. Strassen, \href{https://web.vu.lt/mif/s.jukna/tropical/Baur-Strassen.pdf}{\textit{The complexity of partial derivatives}}, Theoretical Computer Science 22 (1983), 317--330, give the classical derivative method and single-polynomial results in ordinary arithmetic complexity. Here the derivative coefficients are free parameters in an auxiliary linear computation. We pay for how often they occur, without constructing them by arithmetic operations.
+
+K. Filom, R. Farhoodi and K. P. Kording, \href{https://doi.org/10.1162/neco_a_01441}{\textit{On PDE Characterization of Smooth Hierarchical Functions Computed by Neural Networks}}, Neural Computation 33 (2021), 3204--3263, study differential constraints on smooth superpositions. Here the quantitative step separates Hessians at many points by products of minors.
+
+The cubic cancellation threshold in Section 3 has a precedent in the literature on companion laws, including Bardos et al., \href{https://doi.org/10.1098/rspa.2019.0289}{\textit{Onsager's conjecture in bounded domains for the conservation of entropy and other companion laws}} (2019). We give the cofactor construction and the cancellation directly. No result on fluid equations is assumed.
+
+\textbf{Review priorities.} Check the frame identities with only continuous gate derivatives, the change of base point in the antisymmetric difference, and the total degree used in Theorem 5. The prior model review covered only the first draft.
+\end{document}

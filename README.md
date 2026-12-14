@@ -2,6 +2,14 @@
 
 **AI-generated research draft for independent review · Smooth gates v0.1 · 13 December 2026**
 
+**Can arbitrary smooth gates compute an elementary symmetric polynomial with a linear number of gates?**
+
+For the elementary symmetric polynomial of degree n+1 on 2n variables, the proposed bounded-fan-in circuit lower bound is of order n log n / log log n, even with fixed affine operations free. Theorem 5 reaches order n log n at logarithmic nonlinear depth. The real gates require locally Hölder first derivatives with exponent strictly above one third. The separate rational-gate result requires a formal identity.
+
+**Full proof text** · [Smooth-gates.tex](Smooth-gates.tex) ([plain text](https://raw.githubusercontent.com/breadslightlystale/smooth-gate-lower-bounds/main/Smooth-gates.tex)) · [Robust-routing.tex](Robust-routing.tex) ([plain text](https://raw.githubusercontent.com/breadslightlystale/smooth-gate-lower-bounds/main/Robust-routing.tex))
+
+[Versioned release](https://github.com/breadslightlystale/smooth-gate-lower-bounds/releases/tag/v0.1) · [Citation](CITATION.cff) · [Research index](https://github.com/breadslightlystale)
+
 [Paper · 7 pages](Smooth-gates.pdf) · [One-page summary](Smooth-gates-summary.pdf) · [Companion · 9 pages](Robust-routing.pdf) · [LaTeX and BibTeX](Smooth-gates-source.zip) · [Reproducible checks](Smooth-gates-supplement.zip)
 
 [Referee brief](Smooth-gates-referee.md) · [Internal review](Smooth-gates-review.md) · [References](CITATIONS.md) · [Release notes](RELEASE-v0.1.md)
@@ -56,3 +64,5 @@ Please report proof objections, prior results and reproducibility issues through
 ## Reuse
 
 Original materials are dedicated under [CC0 1.0 Universal](LICENSE) to the extent permitted by law. Third-party materials and dependencies retain their own terms.
+
+The linked TeX files are exact copies of the paper sources in the published archives. For a local build, use the complete source ZIP for the relevant paper. The checksums on this branch include the added files. For the original release, use the manifest at its tag.

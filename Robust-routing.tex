@@ -1,0 +1,295 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=25mm,top=24mm,bottom=25mm,headheight=15pt]{geometry}
+\usepackage{xcolor,fancyhdr,microtype}
+\definecolor{ink}{HTML}{152F41}
+\definecolor{accent}{HTML}{006F71}
+\usepackage[colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent]{hyperref}
+\hypersetup{pdfauthor={Independent AI research experiment},pdfsubject={CC0 1.0 Universal},pdftitle={Robust lower bounds for programmable permutations}}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\textsf{\small\color{accent} PROGRAMMABLE PERMUTATIONS}}
+\rhead{\textsf{\small\color{ink}v0.1 \quad 13 December 2026}}
+\lfoot{\textsf{\footnotesize\color{ink}AI-generated draft \quad / \quad Specialist review requested}}
+\rfoot{\textsf{\small\thepage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{7pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{7pt plus 1pt minus 1pt}
+\def\heading#1{\par{\LARGE\bfseries\color{ink}#1\par}\vspace{3pt}}
+\def\sub#1{\par\vspace{4pt}{\large\bfseries\color{accent}#1\par}}
+\newcommand{\K}{\mathbb K}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\I}{\mathbf 1}
+\newcommand{\A}{\mathcal A}
+\newcommand{\fr}{\mathrm F}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\barl}{\log_2\log_2 n}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\logscale}{\frac{n\log_2 n}{\barl}}
+\newcommand{\logbench}{B_n}
+\newcommand{\md}{\mathcal H}
+\newcommand{\msc}{\mathcal M}
+\newcommand{\Pp}{P_\pi}
+\newcommand{\ee}{\varepsilon}
+\newcommand{\hlabel}[1]{\textbf{\color{ink}#1.}}
+\newcommand{\finish}{\hfill\(\square\)}
+\begin{document}
+\raggedbottom
+\heading{Robust lower bounds for programmable permutations}
+\textsf{\color{accent}Scalar networks, low-rank corrections and stable nonlinear computation}
+
+A fixed circuit receives \(n\) data scalars. A program specifies a permutation \(\pi\) and the desired output is \(\Pp x\), where \((\Pp x)_i=x_{\pi(i)}\). Fixed linear maps of arbitrary density are free. Programs need not be efficiently computable. We ask how much of a circuit must be programmable.
+
+\sub{Main claims}
+Put \(B_n=n\log_2 n/\log_2\log_2 n\) for \(n>2\). A scalar operation multiplies one signal by an arbitrary program-dependent field element. Let \(s\) count such operations. There is no bound on depth, reuse, field size or the magnitude of coefficients. For any fixed \(0\le\delta<1\), we obtain the following bounds.
+\begin{itemize}
+\setlength\itemsep{3pt}
+\item \textbf{Rank error over any field.} Even if each permutation can have its own completely arbitrary correction matrix of rank at most \(\delta n\), covering all permutations requires \(s\ge(1-\delta-o(1))B_n\).
+\item \textbf{Numerical error over \(\R\) or \(\mathbb C\).} For each permutation allow an error matrix \(E\) with \(\sum_i\sigma_i(E)^p\le\delta n\), where \(\sigma_i\) are singular values and \(1\le p<\infty\) is fixed. Again \(s\ge(1-\delta-o(1))B_n\). For \(p=2\) this measures mean squared error on isotropic inputs.
+\item \textbf{Nonlinear gates.} Allow arbitrary locally Lipschitz real functions at gates, separately chosen for each permutation. Count their total scalar input slots. Suppose the resulting map has Euclidean Lipschitz constant at most a fixed \(L\). Even achieving mean squared error at most \(\delta n\) on independent standard Gaussians or on uniform independent signs requires \(\Omega_{\delta,L}(B_n)\) slots. There is no uniform bound on individual gate sensitivities.
+\end{itemize}
+All three statements hold for a fraction \(\exp(-o(n\log n))\) of the permutations. Below the stated order of growth, the success fraction for fixed accuracy is at most \(\exp(-\Omega(n\log n))\). The same fixed circuit must serve every successful permutation.
+
+\sub{Interpretation and limits}
+One programmable scalar \(u=c(y-x)\) implements a switch by returning \(x+u,y-u\) for \(c\in\{0,1\}\). Waksman's network gives \(O(n\log n)\) operations, leaving a factor of order \(\log\log n\). The exact scalar case here has a short proof using determinants. The two error models require different arguments. The numerical case uses samples from squared minors to identify plausible matches.
+
+These results do not give a superlinear lower bound for unrestricted Boolean AND gates with free XORs. That model allows arbitrary binary mixing across bits and has no continuous stability condition. The claims are research candidates. Neither independent specialist verification nor priority is claimed.
+
+\newpage
+\heading{1. A dimension bound from the minors}
+In topological order the outputs, after subtraction of the response at zero, have the form
+\[
+ v_i=z_i\left(a_i^\top x+\sum_{j<i}b_{ij}v_j\right),\qquad
+ y=Cx+Dv=A(z)x,\qquad 1\le i\le s .
+\]
+Every coefficient except the \(z_i\) is fixed. We may allow every \(z\in\K^s\), even if the original program imposed constraints. Write \(\A\) for the family of transfers. The numerical statements use linear outputs. A constant offset cannot help the mean squared error of a linear map on centered inputs.
+
+For a matrix \(A\), let \(\msc(A)\) be the column vector of all square minors of all sizes, including the empty minor 1. For an integer \(t\ge1\), set
+\[
+ \md_t(\A)=\dim\operatorname{span}\{\msc(A)^{\otimes t}:A\in\A\}.
+\]
+Equivalently this is the dimension of the span of all products of at most \(t\) minors as functions on \(\A\). To see this, take the matrix of their evaluations and compare row and column rank. Only finitely many functions are involved.
+
+\hlabel{Lemma 1} For the scalar model, \(\md_t(\A)\le(t+1)^s\). This also holds for the algebraic closure of the image in matrix space, in the sense of Zariski closure over an algebraically closed extension.
+
+\textit{Proof.} Write \(Z=\diag(z)\), with \(U\) having rows \(a_i^\top\) and \(B=(b_{ij})\) strictly lower triangular. Then \(A=C+D(I-ZB)^{-1}ZU\). The determinant of
+\[
+ \begin{pmatrix} I-ZB & -ZU_{:,J}\\ D_{I',:} & C_{I',J}\end{pmatrix}
+\]
+equals \(\det A_{I',J}\) by the Schur complement, since \(\det(I-ZB)=1\). Each \(z_i\) occurs in only one row. The minor thus has degree at most one in each parameter. The tensor vector expands using the \((t+1)^s\) monomials with each exponent at most \(t\). Its coefficient vectors span a linear space containing the entire image. Membership in this space is a polynomial condition on \(A\), so it persists on the closure. \finish
+
+The same conclusion holds with feedback if \(I-ZB\) is invertible at the allowed programs. In that case multiply the tensor by the common nonzero factor \(\det(I-ZB)^t\) before expanding. This covers unique linear solves, without making an assertion about singular systems with chosen solutions.
+
+\sub{Exact routing in one step}
+Give the \(n\) rows distinct binary labels of length \(t=\lceil\log_2 n\rceil\), and let \(S_b\) be the rows whose bit \(b\) is one. For each target form the polynomial
+\[
+                      \prod_{b=1}^t \det A_{S_b,\pi(S_b)}.
+\]
+It is nonzero at \(\Pp\). At \(P_\rho\) it is nonzero only if \(\rho(S_b)=\pi(S_b)\) for every bit. Distinct labels force \(\rho=\pi\). The products are therefore independent on the attained permutations, so their number is at most \((1+\lceil\log_2 n\rceil)^s\). No generic probes or algebraic degree bounds are needed.
+
+
+\newpage
+\heading{2. Rank errors over arbitrary fields}
+Let \(N_r\) count the permutations for which some \(A\in\A\) satisfies \(\rk(A-\Pp)\le r\), for an integer \(0\le r\le n\). Write \(t=\lceil\log_2 n\rceil\), \(n\ge2\).
+
+\hlabel{Theorem 2} For every matrix family over any field,
+\[
+ N_r \ \le\ \md_{2t}(\A)\sum_{k=0}^r {n\choose k}^2 k!
+       \ \le\ \md_{2t}(\A)\,2^n n^r .
+\]
+
+\textit{Proof.} Fix one witness \(A\) for each covered \(\pi\). Temporarily order its columns by the true images \(\pi(1),\ldots,\pi(n)\), so the error is \(E=A P_\pi^\top-I\). Choose a largest set \(S\) with \(E_{S,S}\) nonsingular, allowing the empty set. Its size \(k\) is at most \(r\). Group targets by \(S\) and the injection \(\pi|_S\). There are at most \({n\choose k}^2 k!\) groups at size \(k\). No order on the remaining columns is recorded.
+
+In one group let \(T=[n]\setminus S\), \(J=\pi(S)\) and \(V=[n]\setminus J\). In the original column order subtract just the known pairs to obtain
+\[
+        H(A)=A-\sum_{i\in S} e_i e_{\pi(i)}^\top.
+\]
+The pivot block \(H_{S,J}\) is invertible at each witness. Form its Schur complement
+\[
+       W=H_{T,V}-H_{T,J}H_{S,J}^{-1}H_{S,V}.
+\]
+Using the true order on \(V\), this is \(I+F\), where \(F\) is the Schur complement of \(E_{S,S}\) in \(E\). Every nonempty principal minor of \(F\) vanishes. Otherwise adjoining its indices to \(S\) enlarges the pivot by the block determinant formula.
+
+The directed graph \(i\to j\) for \(F_{ij}\ne0\) has no cycles. A shortest cycle would have no additional edges on its vertices, since any such edge would give a shorter cycle, including a possible loop. Its principal determinant would therefore be a single nonzero signed product. Thus \(F\) is strictly triangular after a simultaneous reordering. In the original labels \(W\) has a unique perfect matching of nonzero entries, namely \(i\mapsto\pi(i)\) on \(T\).
+
+For a candidate \(\pi\) in the group split \(T\) into the two classes \(T_{b,0},T_{b,1}\) of each label bit. Use the following product of \(2t\) bordered minors, with lists concatenated in the indicated block order.
+\[
+ G_\pi(A)=\prod_{b=1}^t\prod_{a=0}^1
+    \det H(A)_{(S,T_{b,a}),(J,\pi(T_{b,a}))}.
+\]
+Each factor is, up to sign, the pivot determinant times the corresponding minor of \(W\). At its own witness all factors are nonzero by triangularity. At the witness for \(\rho\), nonvanishing for both sides of a bit would supply two matchings forming a perfect matching of \(W\). By uniqueness \(\rho(T_{b,a})=\pi(T_{b,a})\) for both sides. If this holds for every bit then \(\pi=\rho\). Empty sides contribute the pivot determinant.
+
+\newpage
+\heading{3. How much assistance can the circuit use?}
+\textit{Completion of Theorem 2.} Each minor of \(H(A)\) is a linear combination of minors of \(A\), by expansion along the fixed entries. This step uses the common partial injection in the group. Thus the separating products are in the space of dimension \(\md_{2t}(\A)\). Summing over the groups proves the first bound. The second follows from \({n\choose k} k!\le n^r\) and the binomial theorem. \finish
+
+With Lemma 1 this gives
+\[
+     \log_2 N_r\le s\log_2(2\lceil\log_2 n\rceil+1)+r\log_2 n+n .
+\]
+In particular, for \(r\le\delta n\) and \(\log_2 N_r\ge \log_2(n!)-o(n\log n)\), Stirling's estimate proves \(s\ge(1-\delta-o(1))B_n\). The \(r\log_2 n\) term is necessary to leading order for fixed \(r/n>0\). With just the identity matrix we already cover every permutation on a designated set of \(r\) positions, giving \(r!\) possibilities. This says nothing about the optimal coefficient of the circuit term.
+
+\sub{An adaptive helper over finite fields}
+Take \(x\) uniform in \(\mathbb F_q^n\). Before giving the answer an arbitrary helper may inspect the entire payload and the target, then select one of at most \(2^b\) messages. For each target and message allow any member of the same fixed scalar family and any constant offset. The output for that message is \(A x+c\). Even the scalar settings and all offsets can depend on the message. This includes interactive computations whenever each fixed transcript leaves such a map.
+
+For fixed \(A,c,\pi\), the fraction of payloads answered correctly is at most \(q^{-\rk(A-P_\pi)}\) by the linear system for equality. The union bound over messages shows that success on a fraction \(\eta>0\) of inputs for this target requires at least one transfer of rank error at most
+\[
+             \left\lfloor\frac{b+\log_2(1/\eta)}{\log_2 q}\right\rfloor.
+\]
+The conclusion does not condition the payload distribution on a message. One counts possible inputs for each message in the full space and then takes a union.
+
+Consequently if \(s=o(B_n)\) and \(b\le(1-\epsilon)n\log_2 q\) for fixed \(\epsilon>0\), then outside an \(\exp(-\Omega_\epsilon(n\log n))\) fraction of permutations the success probability is less than \(q^{-\epsilon n/2}\). Randomized choices of messages cannot improve the union bound. Independent public randomness with a fixed scalar family can also be averaged.
+
+For \(q=2^w\), linear numbers of field operations therefore need essentially \(nw\) helper bits to achieve even constant whole-output success across all permutations. This threshold is attained by sending the desired answer as an offset. The argument grants free global help, but requires an affine field map for every frozen message. Free arbitrary binary linear transformations between field operations would change that model.
+
+\sub{Why the pivot matters}
+A rank-one error can affect every output. It can also have no nonzero principal minor, as happens with \(e_1e_2^\top\). The proof never equates rank with largest principal-minor size. The unique matching after elimination is what allows the remaining pairs to be decoded.
+
+
+\newpage
+\heading{4. Reading large entries from squared minors}
+Now work over \(\R\) or \(\mathbb C\). A permutation may be identifiable even if the matrix has no exact zeros. We use a projection determinantal point process. We include the calculation and the counting step, since the latter must work for unbounded coefficients and a different transfer for every target.
+
+\hlabel{Lemma 3} Fix \(\lambda>0\), \(0<a\le1/2\), and \(0<\gamma\le1\). For each \(A\) put
+\[
+               C_\lambda(A)=\lambda A(I+\lambda^2 A^*A)^{-1}.
+\]
+Let \(N\) count the \(\pi\) for which some \(A\in\A\) has \(|C_\lambda(A)_{i,\pi(i)}|\ge a\) on at least \(\gamma n\) rows. There exists \(m=O_a(\log n)\) such that
+\[
+                N \le 2\,\md_m(\A)\,2^n(2/a^2)^n n^{(1-\gamma)n}.
+\]
+In particular \(\log_2 N\le s(\barl+O_a(1))+(1-\gamma)n\log_2 n+O_a(n)\) in the scalar model.
+
+\textit{Proof.} Stack \(I\) above \(\lambda A\) to form \(B\) of size \(2n\times n\). Set \(Q=B(B^*B)^{-1/2}\), so \(Q^*Q=I\). For every \(n\)-subset \(S\) of the rows define \(u_S=\det Q_{S,:}\). Cauchy--Binet gives \(\sum_S |u_S|^2=1\). Each entry of \(u\) is a signed minor of \(A\) times the corresponding power of \(\lambda\) and the common factor \(\det(B^*B)^{-1/2}\). Thus \(u^{\otimes m}\) ranges in a fixed subspace of dimension at most \(\md_m(\A)\).
+
+Sample \(S\) with probabilities \(|u_S|^2\). For \(K=QQ^*\), the inclusion probability for each \(i\) is \(K_{ii}\), and for \(i\ne j\)
+\[
+            \operatorname{Cov}(\I_{i\in S},\I_{j\in S})=-|K_{ij}|^2.
+\]
+Indeed, for diagonal \(D=\diag(d_i)\), the generating polynomial is
+\[
+ \sum_S |u_S|^2\prod_{i\in S}(1+d_i)
+     =\det(I+Q^*DQ)=\det(I+DK).
+\]
+Compare coefficients of \(d_i\) and \(d_i d_j\). The lower left block of \(K\) is \(C_\lambda(A)\).
+
+Draw \(m\) independent samples. Estimate all \(2n\) marginal probabilities and the \(n^2\) cross-block joint probabilities by empirical means. With \(e=a^2/12\) take
+\[
+           m=\left\lceil \frac{\ln(4(n^2+2n))}{2e^2}\right\rceil .
+\]
+By Hoeffding's inequality and a union bound, with probability at least \(1/2\) all errors are at most \(e\). Hence the estimated negative covariances are within \(3e=a^2/4\) of their true values, using that all marginal probabilities lie in \([0,1]\).
+
+\newpage
+\heading{5. Counting and numerical approximation}
+For each lower row \(i\), list the upper indices \(j\) with estimated negative covariance at least \(a^2/2\). On the good event the list contains every entry of magnitude at least \(a\) in row \(i\) of \(C_\lambda(A)\), and every listed entry has squared magnitude at least \(a^2/4\). The operator norm of \(C_\lambda(A)\) is at most \(1/2\), since its singular values have the form \(v/(1+v^2)\). Thus the list has at most \(1/a^2\) members. Discard any longer list, including on bad observations.
+
+A sample tuple is compatible with at most \(D_0=2^n(2/a^2)^n n^{(1-\gamma)n}\) permutations hitting at least \(\gamma n\) lists. Choose the hit rows, choose list entries there and leave the others arbitrary. Choose one witness per covered permutation and write \(w_\pi=u(A_\pi)^{\otimes m}\). Let \(\Pi\) be the orthogonal projection onto their span. For each coordinate \(y\) (a sample tuple),
+\[
+             |w_\pi(y)|^2=|\langle \Pi e_y,w_\pi\rangle|^2\le\Pi_{yy}.
+\]
+Each witness assigns mass at least \(1/2\) to compatible tuples. Consequently
+\[
+       N/2 \le \sum_\pi\sum_{y\text{ compatible with }\pi}|w_\pi(y)|^2
+              \le D_0\sum_y\Pi_{yy}\le D_0\md_m(\A).
+\]
+This step counts overlapping lists without assuming orthogonality of the witnesses. \finish
+
+\sub{A lower bound for every fixed Schatten exponent at least one}
+\hlabel{Theorem 4} Fix \(1\le p<\infty\) and \(\delta<1\), \(\delta\ge0\). For each target allow a different \(A\) such that \(\|A-\Pp\|_{S_p}^p\le\delta n\), where the Schatten \(p\)-norm is the \(\ell_p\)-norm of the singular values. For any fixed \(\epsilon>0\) with \(\delta+\epsilon<1\), the number \(N\) covered in the scalar model satisfies
+\[
+       \log_2 N\le s(\barl+O_{p,\delta,\epsilon}(1))
+                  +(\delta+\epsilon)n\log_2 n+O_{p,\delta,\epsilon}(n).
+\]
+\textit{Proof.} Set \(R=(I+\lambda^2 A^*A)^{-1}\). We have \(\|R\|_{\op}\le1\) and \(\|I-R\|_{S_p}\le(\lambda/2)\|A\|_{S_p}\) since \(v^2/(1+v^2)\le v/2\) for \(v\ge0\). By the triangle inequality and contraction under right multiplication by \(R\),
+\[
+ \|AR-\Pp\|_{S_p}\le
+ \left(\delta^{1/p}+\tfrac{\lambda}{2}(1+\delta^{1/p})\right)n^{1/p}.
+\]
+The \(\ell_p\)-norm along the matched entries is no larger than this norm. Indeed, reorder columns then average over conjugations by all diagonal sign matrices to keep only the diagonal. If \(|(AR)_{i,\pi(i)}|<b\), the matched error is at least \(1-b\). Choose small fixed \(\lambda,b>0\) so the displayed coefficient divided by \(1-b\) is at most \((\delta+\epsilon)^{1/p}\) and \(\lambda b\le1/2\). Apply Lemma 3 with \(a=\lambda b\), \(\gamma=1-\delta-\epsilon\). Letting \(\epsilon\) decrease after taking asymptotics gives the asserted leading bound. \finish
+
+
+\newpage
+\heading{6. Programmable nonlinear gates}
+Allow a fixed acyclic network of free fixed affine maps and gates returning one real number each. A gate with \(k\) scalar inputs may be any locally Lipschitz function \(\R^k\to\R\), chosen afresh by the program. Charge \(k\) slots. Programmable additive constants are free. Let \(s\) be the total cost, so \(m\) gates of fan-in at most \(b\) use at most \(bm\) slots. Real constants may have arbitrary precision. No bound on the complexity of a gate function is assumed.
+
+\hlabel{Theorem 5} Fix \(0\le\delta<1\) and \(0<L<\infty\). For each covered target suppose some program yields a map \(f\) with Euclidean Lipschitz constant at most \(L\) and
+\[
+                    \E\|f(X)-\Pp X\|_2^2\le\delta n.
+\]
+Here \(X\) is standard Gaussian, or uniform on \(\{-1,1\}^n\). If a fraction \(\exp(-o(n\log n))\) of permutations is covered, then \(s=\Omega_{\delta,L}(B_n)\). The Lipschitz bound applies to the output map, on all of \(\R^n\) for Gaussians and just the solid cube for signs.
+
+\sub{Linearization with nonsmooth internal operations}
+Every intermediate signal is locally Lipschitz as a function of the original input. By Rademacher's theorem there is a full-measure set where all these functions are differentiable simultaneously. At such an \(x\), let \(h=g\circ v\) denote a gate with vector input \(v\). If \(Dv(x)u=0\), then \(v(x+tu)-v(x)=o(|t|)\). Local Lipschitz continuity of \(g\) implies \(Dh(x)u=0\). Thus \(Dh(x)\) lies in the row span of \(Dv(x)\), even if \(g\) is not differentiable at \(v(x)\).
+
+This realizes each output Jacobian \(J(x)\) at these points by a scalar circuit with \(s\) slots, one coefficient for each gate input. The scalar family has the same fixed wiring across all programs and evaluation points. It satisfies Lemma 1. Also \(\|J(x)\|_{\op}\le L\) almost everywhere on the relevant domain.
+
+\sub{A sufficient correlation}
+Suppose for every covered target we can find one such \(J\) with
+\[
+                     \sum_i |J_{i,\pi(i)}|\ge c n
+\]
+for a constant \(0<c\le L\). At least \(c n/(2L)\) entries on that matching then have magnitude at least \(c/2\). Put \(R=(I+\lambda^2 J^\top J)^{-1}\). Since \(\|J-JR\|_{\op}\le\lambda^2 L^3\), choose a fixed \(\lambda>0\) so this is at most \(c/4\) and \(\lambda c/4\le1/2\). Apply Lemma 3 to \(J\) with \(\gamma=c/(2L)\) and \(a=\lambda c/4\). It gives the asserted order, with success fraction at most \(\exp(-\Omega_{\delta,L}(n\log n))\) if \(s=o(B_n)\). The Jacobian witness may depend on the permutation.
+
+\newpage
+\heading{7. From accuracy to a useful Jacobian}
+\sub{Independent Gaussian coordinates}
+Write \(\beta=1-\sqrt{\delta}>0\). By Cauchy--Schwarz and \(\E\|X\|^2=n\),
+\[
+                  \E\langle f(X),\Pp X\rangle\ge\beta n .
+\]
+Gaussian integration by parts in each matched variable gives \(\E\sum_i J_{i,\pi(i)}(X)\ge\beta n\). The maps are absolutely continuous along lines, grow at most linearly, and have essentially bounded derivatives. Hence some simultaneous differentiability point satisfies the preceding sufficient correlation with \(c=\beta/2\). If this exceeds \(L\), no such approximation exists.
+
+\sub{Independent uniform signs}
+The sign distribution itself need not see any differentiability points. To bridge the gaps, choose \(0<h<1\) so small that \(L\sqrt{h+h^2}\le\beta/2\). Draw the independent coordinates of \(Y\) with the even density
+\[
+       p_h(v)=\tfrac h2+\tfrac{1-h}{2h}\I_{\{|v|\ge1-h\}}
+              \quad(-1\le v\le1),
+\]
+zero outside. Thus each coordinate is uniform on the whole interval with probability \(h\), otherwise uniform on the two end intervals. Couple \(X=\operatorname{sign}(Y)\), a uniform sign vector. We have \(\E\|Y-X\|^2\le(h+h^2)n\). Consequently
+\[
+       \E\langle f(Y),\Pp X\rangle
+       \ge \E\langle f(X),\Pp X\rangle-L\sqrt{h+h^2}\,n
+       \ge \beta n/2 .
+\]
+For \(-1<v<1\) define \(w(v)=\int_v^1\operatorname{sign}(t)p_h(t)\,dt\). This function vanishes at both endpoints and \(0\le w\le1/2\). Set \(\tau(v)=w(v)/p_h(v)\le1/h\). For any Lipschitz function \(g\) on the interval, integration by parts gives
+\[
+          \E[g(Y_j)\operatorname{sign}(Y_j)]=\E[\tau(Y_j)g'(Y_j)] .
+\]
+Apply the identity conditionally on all the other coordinates. Absolute continuity of the joint law permits the simultaneous differentiation argument. We get
+\[
+ \beta n/2 \le \E\sum_i \tau(Y_{\pi(i)})J_{i,\pi(i)}(Y)
+             \le h^{-1}\E\sum_i |J_{i,\pi(i)}(Y)|.
+\]
+Thus \(c=h\beta/4\) works and proves Theorem 5. \finish
+
+\sub{Exact computation on an open set}
+If the program realizes \(\Pp\) exactly on an open subset, the derivative equals \(\Pp\) there almost everywhere, with no global sensitivity assumption. As a result, a single locally Lipschitz network sorting arbitrary real scalars also needs at least \(\log(n!)/\log(1+\lceil\log_2 n\rceil)\) input slots. Each strict ordering defines an open region. This application does not assume a finite list of pieces for any gate.
+
+
+\newpage
+\heading{8. Why stability matters}
+On signs a fixed affine form \(\sum_{j=1}^n 2^{j-1}(x_j+1)/2\) already encodes the input. Each output uses one programmed univariate polynomial interpolating the desired bit on these \(2^n\) integers. Thus \(n\) smooth gates suffice for exact computation on the vertices. Their internal descriptions can be extremely large.
+
+For Gaussian inputs \(2n\) smooth univariate gates suffice for arbitrarily small mean squared error. Here are details to address tail and transition errors. For given \(n\) and target error \(\xi>0\), choose a large \(T\) so that for \(U=\{\max_j |X_j|>T\}\),
+\[
+              2\E[(\|X\|^2+nT^2)\I_U]<\xi/3 .
+\]
+Such a choice follows from integrability and \(T^2\I_U\le\|X\|^2\I_U\). Partition \([-T,T]\) into \(M\) equal bins of length \(\ell\) with \(n\ell^2<\xi/3\). One smooth quantizer per input returns the integer bin index except in narrow transition strips around internal boundaries. It can be extended constantly outside the interval. Make the probability of hitting any strip less than \(\xi/(12nT^2)\) by shrinking their widths.
+
+Combine these quantized signals by the fixed base-\(M\) linear sum. For each output use a smooth bounded function of the sum that returns the chosen bin midpoint on every legal integer code. For instance use disjoint smooth bumps of height one at the codes, weighted by those midpoints, so the decoder never exceeds \(T\) in absolute value. On the box away from the strips the squared error is at most \(n\ell^2\). On the box inside the strips it is at most \(4nT^2\). The tail cost is bounded by the first display. The total expected error is less than \(\xi\).
+
+This construction and Theorem 5 separate bounded output sensitivity from unrestricted sensitivity in the real gate model. They do not bound implementation cost for the smooth lookup functions. Exact computation on an open set is a different requirement.
+
+\sub{Context and reproducibility}
+Waksman's \href{https://doi.org/10.1145/321439.321449}{\textit{A permutation network}} (1968) is the switch benchmark. A description of the recursion appears in \href{https://encrypto.de/papers/KS08UC.pdf\#page=8}{Kolesnikov and Schneider, Section 4.1}. For projection determinantal processes see Kulesza and Taskar, \href{https://www.alexkulesza.com/pubs/dpps_fnt12.pdf}{\textit{Determinantal Point Processes for Machine Learning}} (2012), Section 2. The sampling law, the relevant covariance formula and the dimension count are proved above.
+
+The supplement includes \texttt{pivots.py} for exact finite-field tests and \texttt{sampling.py} for finite sampling and integration checks. These exercises do not establish the asymptotic theorems. The companion note \textit{A lower bound for elementary symmetric polynomials with arbitrary smooth gates} uses only the exact minor argument and is self-contained.
+
+\end{document}

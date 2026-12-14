@@ -8,7 +8,7 @@ This record describes the scope of the arguments and tests. The draft awaits ind
 
 ## What changed since the earlier draft
 
-An earlier AI review examined the minor method, a real regularity argument above one half, the formal model and the routing companion. This release uses the later manuscript. The argument down to exponents strictly above one third and the depth calculation need fresh review. The first review is insufficient to validate them.
+An earlier AI review examined the minor method, a real regularity argument above one half, the formal model and the routing companion. A subsequent review by Claude Opus 5.5 also examined the cancellation in Section 3 for exponents strictly above one third and the depth bound in Theorem 5. These were AI reviews. Independent specialist review remains welcome.
 
 ## Specific checks and open risks
 
